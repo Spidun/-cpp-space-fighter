@@ -3,7 +3,7 @@
 #include "MainMenuScreen.h"
 #include "Level.h"
 #include "Level01.h"
-#include "level02.h"
+#include "Level02.h"
 
 GameplayScreen::GameplayScreen(const int levelIndex)
 	: m_levelIndex(levelIndex)
@@ -28,7 +28,9 @@ void GameplayScreen::LoadLevel(const int levelIndex)
 
 	switch (levelIndex)
 	{
-	case 0: m_pLevel = new Level02(); break;
+	case 1: m_pLevel = new Level02(); break;
+	case 0:
+	default: m_pLevel = new Level01(); break;
 	}
 
 	m_pLevel->SetGameplayScreen(this);

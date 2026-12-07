@@ -2,6 +2,56 @@
 #include "MainMenuScreen.h"
 #include "GameplayScreen.h"
 
+class ControlsScreen : public MenuScreen
+{
+public:
+	ControlsScreen()
+	{
+		SetOnRemove([this](){ AddScreen(new MainMenuScreen()); });
+		SetTransitionInTime(0.5f);
+		SetTransitionOutTime(0.5f);
+		Show();
+	}
+
+	virtual void LoadContent(ResourceManager& resourceManager)
+	{
+		Font::SetLoadSize(24, true);
+		m_pFont = resourceManager.Load<Font>("Fonts\\Arialbd.ttf");
+
+		MenuItem* pBack = new MenuItem("Back");
+		pBack->SetPosition(Vector2(100, 500));
+		pBack->SetFont(m_pFont);
+		pBack->SetColor(Color::BLUE);
+		pBack->SetSelected(true);
+		AddMenuItem(pBack);
+		SetDisplayCount(1);
+		pBack->SetOnSelect(std::bind(&ControlsScreen::Exit, this));
+	}
+
+	virtual void Draw(SpriteBatch& spriteBatch)
+	{
+		spriteBatch.Begin();
+
+		std::string title = "CONTROLS";
+		std::string movement = "Arrow Keys - Move";
+		std::string fire = "Space - Fire";
+		const Vector2 center = Game::GetScreenCenter();
+
+		spriteBatch.DrawString(m_pFont, &title, center - Vector2::UNIT_Y * 150, Color::WHITE,
+			TextAlign::Center);
+		spriteBatch.DrawString(m_pFont, &movement, center - Vector2::UNIT_Y * 100, Color::WHITE,
+			TextAlign::Center);
+		spriteBatch.DrawString(m_pFont, &fire, center - Vector2::UNIT_Y * 50, Color::WHITE,
+			TextAlign::Center);
+		MenuScreen::Draw(spriteBatch);
+
+		spriteBatch.End();
+	}
+
+private:
+	Font* m_pFont = nullptr;
+};
+
 class LevelSelectScreen : public MenuScreen
 {
 public:
@@ -99,15 +149,15 @@ void MainMenuScreen::LoadContent(ResourceManager& resourceManager)
 	m_texturePosition = Game::GetScreenCenter() - Vector2::UNIT_Y * 150;
 
 	// Create the menu items
-	const int COUNT = 2;
+	const int COUNT = 3;
 	MenuItem *pItem;
 	Font::SetLoadSize(20, true);
 	Font *pFont = resourceManager.Load<Font>("Fonts\\Ethnocentric.ttf");
 
 	SetDisplayCount(COUNT);
 
-	enum Items { START_GAME, QUIT };
-	std::string text[COUNT] = { "Start Game", "Quit" };
+	enum Items { START_GAME, CONTROLS, QUIT };
+	std::string text[COUNT] = { "Start Game", "Controls", "Quit" };
 
 	for (int i = 0; i < COUNT; i++)
 	{
@@ -121,6 +171,11 @@ void MainMenuScreen::LoadContent(ResourceManager& resourceManager)
 
 	GetMenuItem(START_GAME)->SetOnSelect([this](){
 		SetOnRemove([this](){ AddScreen(new LevelSelectScreen()); });
+		Exit();
+	});
+
+	GetMenuItem(CONTROLS)->SetOnSelect([this](){
+		SetOnRemove([this](){ AddScreen(new ControlsScreen()); });
 		Exit();
 	});
 
